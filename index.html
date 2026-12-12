@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La Guardia · terror de buscar la anomalía en un museo de pueblo</title>
+<meta name="description" content="Sos el sereno de un museo de ciencias naturales de pueblo. Cada ronda la sala está igual o cambió una sola cosa. Un error y la noche empieza de nuevo. Juego gratis en el navegador.">
+<link rel="canonical" href="https://kvothesson.com/la-guardia/">
+<meta property="og:title" content="La Guardia">
+<meta property="og:description" content="Turno de 00 a 06 en un museo de pueblo. Si algo cambió, anotalo. Un error y la noche empieza de nuevo.">
+<meta property="og:image" content="https://kvothesson.com/la-guardia/og.jpg">
+<meta property="og:url" content="https://kvothesson.com/la-guardia/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"La Guardia","url":"https://kvothesson.com/la-guardia/","image":"https://kvothesson.com/la-guardia/og.jpg","description":"Juego de terror de buscar la anomalía: sos el sereno de un museo de ciencias naturales de pueblo, de 00 a 06. Tres salas, treinta anomalías y dos finales.","genre":["Terror","Puzzle"],"gamePlatform":"Navegador web","inLanguage":"es-AR","isAccessibleForFree":true,"author":{"@type":"Person","name":"Kvothesson","url":"https://kvothesson.com/"}}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --u: min(1vw, 1.7778vh); }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden;
+    font-family: "Courier New", Courier, monospace; color: #cdd2bf; user-select: none; }
+  #marco { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #caja { position: relative; width: calc(var(--u) * 100); height: calc(var(--u) * 56.25); overflow: hidden; }
+  canvas { width: 100%; height: 100%; display: block; cursor: none; }
+  .capa { position: absolute; pointer-events: none; }
+  #reloj { left: calc(var(--u) * 2.2); top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 2.4);
+    letter-spacing: .12em; color: #b9c2a0; text-shadow: 0 0 calc(var(--u) * .8) #000; opacity: 0; transition: opacity .6s; }
+  #reloj small { display: block; font-size: calc(var(--u) * .95); letter-spacing: .3em; opacity: .6; margin-top: .3em; }
+  #sonido { right: calc(var(--u) * 2.2); top: calc(var(--u) * 1.8); font-size: calc(var(--u) * .95);
+    letter-spacing: .25em; opacity: .45; }
+  #centro { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; opacity: 0; transition: opacity .5s; }
+  #centro h1 { margin: 0; font-size: calc(var(--u) * 7.5); font-weight: normal; letter-spacing: .32em;
+    padding-left: .32em; color: #d9dec9; text-shadow: 0 0 calc(var(--u) * 2) rgba(150, 190, 140, .35); }
+  #centro p { margin: calc(var(--u) * 1.2) 0 0; font-size: calc(var(--u) * 1.5); letter-spacing: .22em;
+    line-height: 1.7; color: #a9b093; text-shadow: 0 0 calc(var(--u) * .6) #000; }
+  #centro p.arriba, #centro p.pie { position: absolute; left: 0; right: 0; margin: 0;
+    padding: calc(var(--u) * 2.2) 0; }
+  #centro p.arriba { top: 0; padding-top: calc(var(--u) * 7); background: linear-gradient(#000d, #0000); }
+  #centro p.pie { bottom: 0; padding-bottom: calc(var(--u) * 6); background: linear-gradient(#0000, #000d);
+    font-size: calc(var(--u) * 2.2); }
+  #centro p.arriba.fin { padding-bottom: calc(var(--u) * 6); color: #e4dcc4;
+    background: linear-gradient(rgba(0,0,0,.88), rgba(0,0,0,.72) 62%, rgba(0,0,0,0));
+    text-shadow: 0 0 calc(var(--u) * .5) #000, 0 0 calc(var(--u) * 1.4) #000; }
+  #centro p.chico { font-size: calc(var(--u) * 1.05); opacity: .7; }
+  #abajo { left: 0; right: 0; bottom: calc(var(--u) * 3); display: flex; justify-content: center;
+    gap: calc(var(--u) * 3); opacity: 0; transition: opacity .4s; }
+  button { pointer-events: auto; font: inherit; font-size: calc(var(--u) * 1.7); letter-spacing: .22em;
+    padding: calc(var(--u) * 1.3) calc(var(--u) * 2.6); min-width: calc(var(--u) * 26);
+    color: #d6dbc4; background: rgba(8, 11, 8, .72); border: calc(var(--u) * .12) solid rgba(190, 200, 165, .45);
+    cursor: pointer; transition: background .15s, border-color .15s, transform .08s; }
+  button small { display: block; font-size: calc(var(--u) * .85); letter-spacing: .3em; opacity: .5; margin-top: .5em; }
+  button:hover { background: rgba(30, 38, 26, .85); border-color: #d6dbc4; }
+  button:active { transform: scale(.98); }
+  button.alarma:hover { background: rgba(60, 14, 10, .85); border-color: #e0a090; color: #f0c8ba; }
+  #volver { right: calc(var(--u) * 2.2); bottom: calc(var(--u) * 1.6); font-size: calc(var(--u) * .95);
+    letter-spacing: .25em; color: #a9b093; opacity: .55; text-decoration: none; pointer-events: auto; }
+  #volver:hover { opacity: 1; }
+  noscript { position: absolute; inset: 0; display: block; padding: 8vh 8vw; font-size: 18px; line-height: 1.6; }
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+<div id="marco"><div id="caja">
+  <canvas id="c" width="1344" height="756"></canvas>
+  <div id="reloj" class="capa">00:00<small>LIBRO DE GUARDIA</small></div>
+  <div id="sonido" class="capa">M · SONIDO</div>
+  <div id="centro" class="capa"></div>
+  <div id="abajo" class="capa">
+    <button id="bOrden">TODO EN ORDEN<small>← · A</small></button>
+    <button id="bCambio" class="alarma">ALGO CAMBIÓ<small>D · →</small></button>
+    <button id="bSeguir" class="oculto">EMPEZAR LA RONDA<small>ENTER</small></button>
+  </div>
+  <a id="volver" class="capa oculto" href="https://kvothesson.com/">KVOTHESSON.COM</a>
+</div></div>
+<noscript>
+  <h1>La Guardia</h1>
+  <p>Juego de terror de buscar la anomalía. Sos el sereno del Museo Municipal de Ciencias Naturales, turno de 00 a 06.
+  En cada ronda entrás a oscuras con la linterna a una de tres salas: la exhibición, el depósito o el taller de taxidermia.
+  Si la sala está igual, seguís. Si algo cambió, lo anotás. Un error y la noche empieza de nuevo.
+  Hay treinta anomalías y dos finales. Necesita JavaScript para jugarse.</p>
+  <p><a href="https://kvothesson.com/">Volver a kvothesson.com</a></p>
+</noscript>
+<script>
+'use strict';
+const W = 1344, H = 756, HORAS = 6;
+// caja = zona donde cambia la imagen respecto de la base (herramientas/medir.py), nivel = dificultad.
+// vivas = anomalías hechas por código sobre la imagen base: se mueven mientras mirás.
+const SALAS = [
+  { id: 'sala1', nombre: 'SALA DE EXHIBICIÓN', anom: [
+    { id: 'silla',   caja: [228, 456, 732, 732], nivel: 1 },
+    { id: 'glipto',  caja: [588, 420, 756, 636], nivel: 1 },
+    { id: 'puma',    caja: [924, 84, 1344, 756], nivel: 1 },
+    { id: 'puerta',  caja: [560, 190, 750, 496], nivel: 1 },
+    { id: 'cuadro',  caja: [744, 288, 852, 384], nivel: 2 },
+    { id: 'frasco',  caja: [504, 324, 600, 516], nivel: 2 },
+    { id: 'nandu',   caja: [150, 290, 250, 370], nivel: 3 },
+    { id: 'silueta', caja: [625, 300, 705, 430], nivel: 3 },
+    { id: 'ojos',    tipo: 'ojos', x: 668, y: 346, caja: [632, 316, 704, 376], nivel: 2 },
+    { id: 'respira', tipo: 'respira', caja: [1070, 430, 1344, 700], ex: .022, ey: .03, nivel: 2 },
+  ] },
+  { id: 'sala2', nombre: 'DEPÓSITO', anom: [
+    { id: 'armario',     caja: [888, 192, 1044, 648], nivel: 1 },
+    { id: 'cajas',       caja: [744, 396, 1152, 756], nivel: 1 },
+    { id: 'guardapolvo', caja: [852, 252, 960, 588], nivel: 1 },
+    { id: 'huellas',     caja: [600, 560, 740, 756], nivel: 2 },
+    { id: 'craneo',      caja: [696, 372, 816, 480], nivel: 2 },
+    { id: 'estante',     caja: [192, 372, 470, 470], nivel: 2 },
+    { id: 'ventana',     caja: [672, 120, 732, 192], nivel: 3 },
+    { id: 'reloj',       caja: [716, 238, 780, 310], nivel: 3 },
+    { id: 'ojos',    tipo: 'ojos', x: 668, y: 572, caja: [632, 542, 704, 602], nivel: 2 },
+    { id: 'respira', tipo: 'respira', caja: [856, 256, 944, 470], ex: .06, ey: .012, nivel: 2 },
+  ] },
+  { id: 'sala3', nombre: 'TALLER', anom: [
+    { id: 'sentado', caja: [468, 204, 768, 468], nivel: 1 },
+    { id: 'ciervo',  caja: [84, 288, 384, 756], nivel: 1 },
+    { id: 'vacia',   caja: [468, 348, 876, 744], nivel: 1 },
+    { id: 'jaula',   caja: [864, 324, 1140, 708], nivel: 2 },
+    { id: 'mancha',  caja: [588, 360, 756, 720], nivel: 2 },
+    { id: 'puerta',  caja: [852, 156, 984, 348], nivel: 2 },
+    { id: 'sierra',  caja: [276, 120, 348, 288], nivel: 3 },
+    { id: 'mira',    caja: [204, 288, 384, 456], nivel: 3 },
+    { id: 'ojos',    tipo: 'ojos', x: 728, y: 512, caja: [692, 482, 764, 542], nivel: 2 },
+    { id: 'respira', tipo: 'respira', caja: [486, 352, 756, 458], ex: .012, ey: .04, nivel: 2 },
+  ] },
+];
+const IMG = {};
+function cargar() {
+  const lista = [['final', 'amanecer'], ['final', 'amanecer_perfecto']];
+  for (const sala of SALAS) for (const id of ['base', ...sala.anom.filter(a => !a.tipo).map(a => a.id)]) lista.push([sala.id, id]);
+  return Promise.all(lista.map(([sala, id]) => new Promise((ok, mal) => {
+    const i = new Image(); i.onload = () => { IMG[sala + '/' + id] = i; ok(); }; i.onerror = mal;
+    i.src = 'assets/' + sala + '/' + id + '.jpg';
+  })));
+}
+
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+const mascara = document.createElement('canvas'); mascara.width = W; mascara.height = H;
+const mx = mascara.getContext('2d');
+const parche = document.createElement('canvas'), px = parche.getContext('2d');
+
+// grano y viñeta: se arman una vez
+const granos = [0, 1, 2, 3].map(() => {
+  const g = document.createElement('canvas'); g.width = g.height = 256;
+  const x = g.getContext('2d'), d = x.createImageData(256, 256);
+  for (let p = 0; p < d.data.length; p += 4) {
+    const v = Math.random() * 255; d.data[p] = d.data[p + 1] = d.data[p + 2] = v; d.data[p + 3] = 46;
+  }
+  x.putImageData(d, 0, 0); return g;
+});
+const vineta = document.createElement('canvas'); vineta.width = W; vineta.height = H;
+{ const x = vineta.getContext('2d'), g = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .68);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.85)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+
+const S = {
+  fase: 'cargando', faseT: 0, t: 0, hora: 0, sala: 0, salasSeguidas: 0, refPaso: 0, actual: null, vistos: [], normales: 0,
+  raton: { x: W / 2, y: H * .55 }, luz: { x: W / 2, y: H * .55 }, tubo: 1, parpadeo: 0,
+  mudo: false, error: null, reinicios: 0, perfecto: false, mejor: +(localStorage.getItem('guardia_mejor') || 0),
+};
+
+// ---------- sonido, todo sintetizado ----------
+let ac = null, master, zumbido, ruido;
+function audio() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = S.mudo ? 0 : .8; master.connect(ac.destination);
+  const n = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = n.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  ruido = n;
+  // aire de la sala
+  const aire = ac.createBufferSource(); aire.buffer = n; aire.loop = true;
+  const fa = ac.createBiquadFilter(); fa.type = 'lowpass'; fa.frequency.value = 260;
+  const ga = ac.createGain(); ga.gain.value = .22; aire.connect(fa).connect(ga).connect(master); aire.start();
+  // zumbido del tubo (100 Hz, red de 50)
+  zumbido = ac.createGain(); zumbido.gain.value = 0;
+  const fz = ac.createBiquadFilter(); fz.type = 'bandpass'; fz.frequency.value = 400; fz.Q.value = .6;
+  [100, 200, 300.5].forEach((f, k) => { const o = ac.createOscillator(); o.type = k ? 'sawtooth' : 'square';
+    o.frequency.value = f; const g = ac.createGain(); g.gain.value = [.5, .25, .12][k]; o.connect(g).connect(fz); o.start(); });
+  fz.connect(zumbido).connect(master);
+}
+function golpe(cuando, frec, dur, vol, tipo = 'lowpass', pan = 0) {
+  const s = ac.createBufferSource(); s.buffer = ruido; s.playbackRate.value = .6 + Math.random() * .5;
+  const f = ac.createBiquadFilter(); f.type = tipo; f.frequency.value = frec;
+  const g = ac.createGain(); g.gain.setValueAtTime(vol, cuando); g.gain.exponentialRampToValueAtTime(.001, cuando + dur);
+  const p = ac.createStereoPanner(); p.pan.value = pan;
+  s.connect(f).connect(g).connect(p).connect(master); s.start(cuando, Math.random()); s.stop(cuando + dur + .05);
+}
+function sonarPasos(n) {
+  if (!ac) return; const t0 = ac.currentTime + .15;
+  for (let k = 0; k < n; k++) { const t = t0 + k * .42 + Math.random() * .04;
+    golpe(t, 240, .16, .55, 'lowpass', (k % 2 ? .15 : -.15)); golpe(t + .03, 1800, .05, .06, 'bandpass'); }
+}
+function sonarPuerta() {
+  if (!ac) return; const t = ac.currentTime + .05, o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(128, t + .5);
+  o.frequency.linearRampToValueAtTime(92, t + .9);
+  f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 6;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1, t + .15); g.gain.linearRampToValueAtTime(0, t + .95);
+  o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + 1);
+}
+function sonarSello() {
+  if (!ac) return; const t = ac.currentTime; golpe(t, 2600, .04, .35, 'highpass'); golpe(t + .02, 180, .12, .7);
+}
+function sonarSusto() {
+  if (!ac) return; const t = ac.currentTime, f = ac.createBiquadFilter(), g = ac.createGain();
+  f.type = 'lowpass'; f.frequency.setValueAtTime(3800, t); f.frequency.exponentialRampToValueAtTime(160, t + 2.4);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.42, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + 2.6);
+  [55, 58.3, 110.8, 155.9, 233.4].forEach(fr => { const o = ac.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * .86, t + 2.5); o.connect(f); o.start(t); o.stop(t + 2.7); });
+  f.connect(g).connect(master); golpe(t, 5000, .5, .3, 'highpass');
+}
+function sonarNada() {
+  if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(82, t); o.frequency.exponentialRampToValueAtTime(41, t + 1.2);
+  g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.4);
+  o.connect(g).connect(master); o.start(t); o.stop(t + 1.5);
+}
+// amanecer: un acorde tibio que entra despacio y pájaros (senos cortos que suben).
+// en el perfecto, todo se corta en seco cuando aparece el texto.
+function sonarAmanecer(cortar) {
+  if (!ac) return; const t = ac.currentTime, bus = ac.createGain(); bus.connect(master);
+  const dura = cortar ? 2.6 : 9;
+  [196, 246.9, 293.7, 392].forEach((fr, k) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = fr * (1 + (k - 1.5) * .0015);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05 - k * .008, t + 2.2);
+    g.gain.setValueAtTime(.05 - k * .008, t + 6); g.gain.exponentialRampToValueAtTime(.0001, t + 9);
+    o.connect(g).connect(bus); o.start(t); o.stop(t + 9.1);
+  });
+  let c = t + .9;
+  while (c < t + 8.5) {
+    const f0 = 2200 + Math.random() * 1600, pan = Math.random() * 1.4 - .7, n = 2 + (Math.random() * 3 | 0);
+    for (let k = 0; k < n; k++) {
+      const a = c + k * (.09 + Math.random() * .05), o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner();
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, a); o.frequency.exponentialRampToValueAtTime(f0 * (1.35 + Math.random() * .3), a + .07);
+      g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(.06, a + .012); g.gain.exponentialRampToValueAtTime(.0001, a + .08);
+      p.pan.value = pan; o.connect(g).connect(p).connect(bus); o.start(a); o.stop(a + .1);
+    }
+    c += .4 + Math.random() * 1.1;
+  }
+  if (cortar) bus.gain.setValueAtTime(0, t + dura);
+}
+let proxCrujido = 14;
+function crujidos(dt) {
+  if (!ac || S.fase !== 'sala') return; proxCrujido -= dt;
+  if (proxCrujido > 0) return; proxCrujido = 9 + Math.random() * 16;
+  const t = ac.currentTime, pan = Math.random() * 1.6 - .8;
+  const n = 1 + (Math.random() * 3 | 0);
+  for (let k = 0; k < n; k++) golpe(t + k * (.12 + Math.random() * .2), 500 + Math.random() * 900, .09, .05 + S.hora * .012, 'bandpass', pan);
+}
+
+// ---------- reglas ----------
+function elegir() {
+  // qué sala toca: al azar, pero nunca tres veces seguidas la misma
+  let n = Math.random() * SALAS.length | 0;
+  if (n === S.sala && S.salasSeguidas >= 2) n = (n + 1) % SALAS.length;
+  S.salasSeguidas = n === S.sala ? S.salasSeguidas + 1 : 1; S.sala = n;
+  const sala = SALAS[n], clave = a => sala.id + '/' + a.id;
+  let libres = sala.anom.filter(a => !S.vistos.includes(clave(a)));
+  if (!libres.length) { S.vistos = S.vistos.filter(v => !v.startsWith(sala.id + '/')); libres = sala.anom.slice(); }
+  const tope = S.hora < 2 ? 1 : S.hora < 4 ? 2 : 3;
+  const aptas = libres.filter(a => a.nivel <= tope);
+  const hayAnomalia = S.normales >= 2 || Math.random() < .62;
+  if (!hayAnomalia) { S.normales++; return null; }
+  S.normales = 0;
+  const pozo = aptas.length ? aptas : libres;
+  const a = pozo[Math.random() * pozo.length | 0];
+  S.vistos.push(clave(a)); return a;
+}
+function fase(f) { S.fase = f; S.faseT = 0; pintarTextos(); }
+function empezar() { audio(); S.hora = 0; S.sala = 0; S.refPaso = 0; S.reinicios = 0; fase('referencia'); }
+const FIN_TEXTO = 2.6; // segundos de fundido antes de que aparezca el texto del final
+function ronda() {
+  audio(); fase('pasillo'); sonarPasos(4); setTimeout(sonarPuerta, 1500);
+}
+function responder(dijoCambio) {
+  if (S.fase !== 'sala') return;
+  const habia = !!S.actual;
+  if (dijoCambio === habia) {
+    S.hora++; sonarSello();
+    if (S.hora > S.mejor) { S.mejor = S.hora; localStorage.setItem('guardia_mejor', S.mejor); }
+    S.ultimo = habia ? 'NOVEDAD ANOTADA' : 'SIN NOVEDAD';
+    if (S.hora >= HORAS) { S.perfecto = S.reinicios === 0; fase('fin'); sonarAmanecer(S.perfecto); }
+    else fase('sello');
+  } else {
+    S.error = habia ? 'paso' : 'falsa'; S.reinicios++;
+    if (habia) sonarSusto(); else sonarNada();
+    fase('error');
+  }
+}
+const hh = n => String(n).padStart(2, '0') + ':00';
+
+function pintarTextos() {
+  const c = $('centro'), ab = $('abajo'), r = $('reloj');
+  $('volver').classList.toggle('oculto', S.fase !== 'titulo');
+  const dos = S.fase === 'sala', uno = S.fase === 'referencia' || S.fase === 'titulo' || S.fase === 'fin';
+  $('bOrden').classList.toggle('oculto', !dos); $('bCambio').classList.toggle('oculto', !dos);
+  $('bSeguir').classList.toggle('oculto', !uno);
+  ab.style.opacity = (dos || uno) && S.fase !== 'fin' ? 1 : 0;
+  r.style.opacity = ['sala', 'sello', 'error', 'referencia', 'pasillo'].includes(S.fase) ? 1 : 0;
+  r.firstChild.nodeValue = hh(S.hora);
+  r.lastChild.textContent = S.fase === 'pasillo' ? 'PASILLO' : SALAS[S.sala].nombre;
+  let h = '';
+  if (S.fase === 'cargando') h = '<p>ABRIENDO EL MUSEO</p>';
+  if (S.fase === 'titulo') {
+    h = '<h1>LA GUARDIA</h1><p>MUSEO MUNICIPAL DE CIENCIAS NATURALES<br>TURNO DE 00 A 06</p>'
+      + (S.mejor ? '<p class="chico">TU MEJOR NOCHE: HASTA LAS ' + hh(S.mejor) + '</p>' : '');
+    $('bSeguir').firstChild.nodeValue = 'TOMAR EL TURNO';
+  }
+  if (S.fase === 'referencia') {
+    h = '<p class="arriba">' + SALAS[S.sala].nombre + '. MIRALA BIEN: ASÍ TIENE QUE ESTAR.<br><span style="font-size:.72em;opacity:.75">'
+      + 'SI ESTÁ IGUAL, SEGUÍS. SI ALGO CAMBIÓ, LO ANOTÁS. UN ERROR Y LA NOCHE EMPIEZA DE NUEVO.</span>'
+      + '<br><span style="font-size:.6em;opacity:.55">SALA ' + (S.refPaso + 1) + ' DE ' + SALAS.length + '</span></p>';
+    const faltan = SALAS.length - 1 - S.refPaso;
+    $('bSeguir').firstChild.nodeValue = faltan > 1 ? 'VER LA SIGUIENTE SALA' : faltan === 1 ? 'VER LA ÚLTIMA SALA' : 'EMPEZAR LA RONDA';
+  }
+  if (S.fase === 'sello') h = '<p>' + hh(S.hora) + ' · ' + S.ultimo + '</p>';
+  if (S.fase === 'error') h = S.error === 'paso'
+    ? '<p class="pie" style="color:#e2b3a3">ESTABA AHÍ.</p>'
+    : '<p class="pie" style="color:#e2b3a3">NO HABÍA NADA. LA SALA ESTABA COMO SIEMPRE.</p>';
+  if (S.fase === 'fin') {
+    const grande = '<span style="font-size:2.6em;letter-spacing:.32em;color:#f1ead6">06:00</span><br>';
+    if (S.perfecto) h = '<p class="arriba fin">' + grande + 'NI UN ERROR.<br>ELLOS TAMBIÉN TE ESTUVIERON MIRANDO.</p>';
+    else h = '<p class="arriba fin">' + grande + 'AMANECE. EL LIBRO DE GUARDIA QUEDA SIN ERRORES.<br>MAÑANA A LAS DOCE, OTRA VEZ.'
+      + '<br><span style="font-size:.62em;opacity:.8">ESTA NOCHE HUBO QUE EMPEZAR DE NUEVO '
+      + (S.reinicios === 1 ? 'UNA VEZ' : S.reinicios + ' VECES') + '.</span></p>';
+    $('bSeguir').firstChild.nodeValue = 'OTRA NOCHE';
+  }
+  c.innerHTML = h; c.style.opacity = h && S.fase !== 'fin' ? 1 : 0;
+}
+
+// ---------- cuadro ----------
+function paso(dt) {
+  S.t += dt; S.faseT += dt;
+  S.luz.x += (S.raton.x - S.luz.x) * Math.min(1, dt * 9);
+  S.luz.y += (S.raton.y - S.luz.y) * Math.min(1, dt * 9);
+  // el tubo: prendido y nervioso hasta las 02, casi muerto después
+  const vivo = S.hora < 3 || S.fase === 'referencia' || S.fase === 'titulo';
+  S.parpadeo -= dt;
+  if (S.parpadeo <= 0 && Math.random() < dt * (vivo ? .5 : .12)) S.parpadeo = .08 + Math.random() * .45;
+  if (vivo) S.tubo = S.parpadeo > 0 ? (Math.random() < .5 ? .15 : 1) : 1;
+  else S.tubo = S.parpadeo > 0 ? (Math.random() < .5 ? .7 : 0) : 0;
+  if (zumbido) zumbido.gain.value = S.fase === 'fin' ? 0 : .05 * S.tubo * (S.fase === 'pasillo' ? .3 : 1);
+  crujidos(dt);
+  if (S.fase === 'fin' && S.faseT > FIN_TEXTO && $('centro').style.opacity !== '1') { $('centro').style.opacity = 1; $('abajo').style.opacity = 1; }
+  if (S.fase === 'pasillo' && S.faseT > 2.3) { S.actual = elegir(); fase('sala'); }
+  if (S.fase === 'sello' && S.faseT > 1.1) ronda();
+  if (S.fase === 'error' && S.faseT > 3.4) { S.hora = 0; S.actual = null; S.sala = 0; S.refPaso = 0; fase('referencia'); }
+}
+function dibujar() {
+  const f = S.fase;
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  if (f === 'cargando' || f === 'pasillo') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); grano(); return; }
+  if (f === 'fin') { amanecer(); return; }
+  const sid = SALAS[S.sala].id, viva = (f === 'sala' || f === 'error') && S.actual && S.actual.tipo ? S.actual : null;
+  const img = (f === 'sala' || f === 'error' || f === 'sello') && S.actual && !S.actual.tipo ? IMG[sid + '/' + S.actual.id] : IMG[sid + '/base'];
+  const z = 1.035, ox = -(W * (z - 1)) / 2 - (S.luz.x - W / 2) * .022, oy = -(H * (z - 1)) / 2 - (S.luz.y - H / 2) * .022;
+  ctx.drawImage(img, ox, oy, W * z, H * z);
+  if (viva && viva.tipo === 'respira') respira(img, viva, ox, oy, z);
+  // oscuridad
+  let osc, radio = 0;
+  if (f === 'titulo') osc = .9 - S.tubo * .2;
+  else if (f === 'referencia') osc = .12 + (1 - S.tubo) * .5;
+  else if (f === 'error' && S.error === 'paso') osc = S.faseT < .12 ? 0 : .2 + (1 - S.tubo) * .2;
+  else { osc = Math.min(.975, .93 + S.hora * .012) - S.tubo * .13; radio = 260 - S.hora * 16; }
+  mx.globalCompositeOperation = 'source-over'; mx.clearRect(0, 0, W, H);
+  mx.fillStyle = 'rgba(1,4,3,' + osc + ')'; mx.fillRect(0, 0, W, H);
+  if (radio) {
+    const jx = S.luz.x + Math.sin(S.t * 2.1) * 3 + Math.sin(S.t * 7.3) * 1.2, jy = S.luz.y + Math.cos(S.t * 1.7) * 3;
+    const g = mx.createRadialGradient(jx, jy, 0, jx, jy, radio);
+    g.addColorStop(0, 'rgba(0,0,0,.96)'); g.addColorStop(.35, 'rgba(0,0,0,.82)');
+    g.addColorStop(.7, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    mx.globalCompositeOperation = 'destination-out'; mx.fillStyle = g; mx.fillRect(0, 0, W, H);
+    ctx.drawImage(mascara, 0, 0);
+    const c = ctx.createRadialGradient(jx, jy, 0, jx, jy, radio * .8);
+    c.addColorStop(0, 'rgba(255,214,150,.2)'); c.addColorStop(1, 'rgba(255,214,150,0)');
+    ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = c; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+  } else ctx.drawImage(mascara, 0, 0);
+  // al errar por no verla: se marca dónde estaba
+  if (f === 'error' && S.error === 'paso' && S.actual) {
+    const [x0, y0, x1, y1] = S.actual.caja, cx = ox + (x0 + x1) / 2 * z, cy = oy + (y0 + y1) / 2 * z;
+    const rx = (x1 - x0) / 2 * z + 26, ry = (y1 - y0) / 2 * z + 26, k = Math.min(1, S.faseT / .5);
+    ctx.strokeStyle = 'rgba(214,70,48,' + (.55 + .3 * Math.sin(S.t * 9)) * k + ')'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx * (1.6 - .6 * k), ry * (1.6 - .6 * k), 0, 0, 7); ctx.stroke();
+  }
+  if (viva && viva.tipo === 'ojos') ojos(viva, ox, oy, z, f === 'error');
+  ctx.drawImage(vineta, 0, 0);
+  if (f === 'sello') { ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, S.faseT / .7) + ')'; ctx.fillRect(0, 0, W, H); }
+  grano();
+}
+// el final: la sala de día, sin linterna; entra desde negro y la cámara se acerca apenas
+const motas = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: .004 + Math.random() * .01,
+  r: .6 + Math.random() * 1.6, f: Math.random() * 7 }));
+function amanecer() {
+  const img = IMG['final/' + (S.perfecto ? 'amanecer_perfecto' : 'amanecer')], t = S.faseT;
+  const z = 1.02 + Math.min(t, 40) * .0012, ox = -(W * (z - 1)) / 2, oy = -(H * (z - 1)) * .35;
+  ctx.drawImage(img, ox, oy, W * z, H * z);
+  // un haz tibio desde las ventanas altas de la derecha
+  const g = ctx.createLinearGradient(W * .85, 0, W * .35, H);
+  g.addColorStop(0, 'rgba(255,200,120,.22)'); g.addColorStop(.6, 'rgba(255,190,110,.06)'); g.addColorStop(1, 'rgba(255,190,110,0)');
+  ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // polvo en el aire, más visible dentro del haz
+  ctx.globalCompositeOperation = 'screen';
+  for (const m of motas) {
+    const x = ((m.x + Math.sin(S.t * .2 + m.f) * .01) % 1) * W, y = ((m.y - S.t * m.v) % 1 + 1) % 1 * H;
+    const enHaz = Math.max(0, 1 - Math.abs((x / W) - (.85 - .5 * y / H)) * 3);
+    ctx.fillStyle = 'rgba(255,226,170,' + (.12 + .45 * enHaz) * (.6 + .4 * Math.sin(S.t * 1.3 + m.f)) + ')';
+    ctx.beginPath(); ctx.arc(x, y, m.r, 0, 7); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = .45; ctx.drawImage(vineta, 0, 0); ctx.globalAlpha = 1;
+  if (t < 3) { ctx.fillStyle = 'rgba(0,0,0,' + (1 - t / 3) ** 1.6 + ')'; ctx.fillRect(0, 0, W, H); }
+  grano();
+}
+// algo respira: un pedazo de la imagen se hincha y se achica, con borde difuso
+function respira(img, a, ox, oy, z) {
+  const [x0, y0, x1, y1] = a.caja, w = x1 - x0, h = y1 - y0, k = .5 + .5 * Math.sin(S.t * 1.9);
+  if (parche.width !== w || parche.height !== h) { parche.width = w; parche.height = h; }
+  px.globalCompositeOperation = 'source-over'; px.clearRect(0, 0, w, h);
+  const sx = 1 + a.ex * k, sy = 1 + a.ey * k;
+  px.drawImage(img, x0, y0, w, h, -(w * (sx - 1)) / 2, -(h * (sy - 1)), w * sx, h * sy);
+  px.globalCompositeOperation = 'destination-in';
+  px.save(); px.translate(w / 2, h / 2); px.scale(w / 2, h / 2);
+  const g = px.createRadialGradient(0, 0, .45, 0, 0, 1); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  px.fillStyle = g; px.fillRect(-1, -1, 2, 2); px.restore();
+  ctx.drawImage(parche, ox + x0 * z, oy + y0 * z, w * z, h * z);
+}
+// dos ojos en lo oscuro: se ven de reojo y se apagan cuando les apuntás
+function ojos(a, ox, oy, z, fijos) {
+  const x = ox + a.x * z, y = oy + a.y * z, d = Math.hypot(S.luz.x - x, S.luz.y - y);
+  const lejos = fijos ? 1 : Math.max(0, Math.min(1, (d - 170) / 160));
+  a.vis = (a.vis || 0) + (lejos - (a.vis || 0)) * (lejos < (a.vis || 0) ? .35 : .012);
+  const pest = (S.t % 5.3) < .14 ? 0 : 1, al = a.vis * pest * .85;
+  if (al < .01) return;
+  for (const dx of [-8, 8]) {
+    const g = ctx.createRadialGradient(x + dx, y, 0, x + dx, y, 7);
+    g.addColorStop(0, 'rgba(226,232,170,' + al + ')'); g.addColorStop(.35, 'rgba(190,205,120,' + al * .45 + ')'); g.addColorStop(1, 'rgba(190,205,120,0)');
+    ctx.fillStyle = g; ctx.fillRect(x + dx - 7, y - 7, 14, 14);
+  }
+}
+function grano() {
+  const g = granos[Math.random() * 4 | 0], dx = Math.random() * 256 | 0, dy = Math.random() * 256 | 0;
+  ctx.globalCompositeOperation = 'overlay';
+  for (let y = -dy; y < H; y += 256) for (let x = -dx; x < W; x += 256) ctx.drawImage(g, x, y);
+  ctx.globalCompositeOperation = 'source-over';
+}
+let antes = 0;
+function cuadro(ms) {
+  const dt = Math.min(.05, (ms - antes) / 1000 || 0); antes = ms;
+  paso(dt); dibujar(); requestAnimationFrame(cuadro);
+}
+
+// ---------- entrada ----------
+function mover(e) {
+  const r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+  S.raton.x = (p.clientX - r.left) / r.width * W; S.raton.y = (p.clientY - r.top) / r.height * H;
+}
+addEventListener('mousemove', mover); addEventListener('touchmove', mover, { passive: true }); addEventListener('touchstart', mover, { passive: true });
+function seguir() {
+  if (S.fase === 'titulo' || S.fase === 'fin') empezar(); else if (S.fase === 'referencia') {
+    if (S.refPaso < SALAS.length - 1) { S.refPaso++; S.sala = S.refPaso; sonarPasos(2); pintarTextos(); } else ronda();
+  }
+}
+$('bSeguir').onclick = seguir; $('bOrden').onclick = () => responder(false); $('bCambio').onclick = () => responder(true);
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'm') { S.mudo = !S.mudo; if (master) master.gain.value = S.mudo ? 0 : .8; $('sonido').textContent = S.mudo ? 'M · MUDO' : 'M · SONIDO'; }
+  if (k === 'enter' || k === ' ') seguir();
+  if (k === 'arrowleft' || k === 'a') responder(false);
+  if (k === 'arrowright' || k === 'd') responder(true);
+});
+
+// para probar sin manos
+window.guardia = { S, SALAS, IMG, empezar, ronda, responder, paso, dibujar, fase, elegir, pintarTextos };
+
+pintarTextos();
+cargar().then(() => { fase('titulo'); requestAnimationFrame(cuadro); })
+  .catch(() => { $('centro').innerHTML = '<p>FALTAN LAS IMÁGENES DE assets/sala1</p>'; });
+</script>
+</body>
+</html>
